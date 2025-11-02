@@ -1,3 +1,4 @@
+import 'package:aiassistedbrowser/main.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -85,14 +86,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 16),
             SwitchListTile(
-              title: const Text('Dark Mode', style: TextStyle(fontWeight: FontWeight.bold)),
-              value: _isDarkMode,
-              onChanged: (value) {
-                setState(() {
-                  _isDarkMode = value;
-                });
-              },
-            ),
+                title: const Text('Dark Mode',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                value: _isDarkMode,
+                onChanged: (value) {
+                  setState(() {
+                    _isDarkMode = value;
+                    GeminiBrowserApp.of(context)?.changeTheme(
+                        value ? ThemeMode.dark : ThemeMode.light);
+                  });
+                }),
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: () {

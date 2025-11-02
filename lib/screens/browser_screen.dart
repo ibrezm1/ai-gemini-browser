@@ -21,7 +21,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
 
   String _apiKey = '';
   String _selectedModel = 'gemini-1.5-flash';
-  bool _isDarkMode = false;
 
   String _selectedText = '';
   String _pageContext = '';
@@ -29,7 +28,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
   bool _isAnalyzing = false;
   String _analysisResult = '';
   bool _showSelectionMenu = false;
-  Offset _menuPosition = Offset.zero;
   bool _isAddressBarVisible = false; // Address bar hidden by default
 
   @override
@@ -98,7 +96,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
     setState(() {
       _apiKey = prefs.getString('gemini_api_key') ?? '';
       _selectedModel = prefs.getString('selected_model') ?? 'gemini-1.5-flash';
-      _isDarkMode = prefs.getBool('dark_mode') ?? false;
     });
   }
 
@@ -142,12 +139,13 @@ Keep the response concise but informative.''';
     final result = await callGeminiAPI(prompt, _apiKey, _selectedModel);
 
     setState(() {
-      _analysisResult = result;
+      _analysisResult = result.text;
       _isAnalyzing = false;
     });
   }
 
   void _openChat() {
+    final initialResponse = _isAnalysisPanelVisible ? _analysisResult : '';
     setState(() {
       _showSelectionMenu = false;
     });
@@ -160,6 +158,7 @@ Keep the response concise but informative.''';
           pageContext: _pageContext,
           apiKey: _apiKey,
           selectedModel: _selectedModel,
+          initialResponse: initialResponse,
         ),
       ),
     );
@@ -183,7 +182,7 @@ Keep the response concise but informative.''';
 
   @override
   Widget build(BuildContext context) {
-    final isDark = _isDarkMode;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: isDark ? Colors.grey.shade900 : null,
@@ -321,9 +320,14 @@ Keep the response concise but informative.''';
                         child: _isAnalyzing
                             ? const Center(child: CircularProgressIndicator())
                             : SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: MarkdownBody(data: _analysisResult),
-                        ),
+                                padding: const EdgeInsets.all(16),
+                                child: MarkdownBody(
+                                  data: _analysisResult,
+                                  styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+                                    p: Theme.of(context).textTheme.bodyMedium!.copyWith(color: isDark ? Colors.white : Colors.black),
+                                  ),
+                                ),
+                              ),
                       ),
                     ],
                   ),
